@@ -399,10 +399,9 @@ local function scanBaseCodes()
         addResult("Ничего не найдено. Коды, скорее всего, хранятся на сервере.")
     end
 end
-bcList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+bcLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
     bcList.CanvasSize = UDim2.new(0, 0, 0, bcLayout.AbsoluteContentSize.Y + 8)
 end)
-bcRefresh.Activated:Connect(scanBaseCodes)
 
 -- ================= KEY WINDOW =================
 local KeyFrame = Instance.new("Frame")
