@@ -511,6 +511,31 @@ enBtn.Activated:Connect(function()
 end)
 
 makeDraggable(KeyFrame, keySub)
+-- ================= UNDETECTED / CLOSE BUTTON =================
+local undetectedBtn = Instance.new("TextButton")
+undetectedBtn.Size = UDim2.fromOffset(78, 22)
+undetectedBtn.Position = UDim2.new(1, -88, 0, 12)
+undetectedBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+undetectedBtn.Text = "undetected"
+undetectedBtn.TextColor3 = Color3.fromRGB(0, 230, 120)
+undetectedBtn.Font = Enum.Font.GothamBold
+undetectedBtn.TextSize = 9
+undetectedBtn.Parent = KeyFrame
+corner(undetectedBtn, 6)
+
+local uStroke = Instance.new("UIStroke", undetectedBtn)
+uStroke.Color = Color3.fromRGB(0, 200, 100)
+uStroke.Thickness = 1
+
+undetectedBtn.Activated:Connect(function()
+    unlocked = false
+    pcall(function()
+        if GUI and GUI.Parent then
+            GUI:Destroy()
+        end
+    end)
+    print("[by mokek] Script closed (undetected)")
+end)
 
 -- ================= FLOATING BUTTONS =================
 -- 1. Кнопка открытия меню (☰)
