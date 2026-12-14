@@ -1,4 +1,4 @@
---[[ by mokek | DEGRADE | v24.0 OPTIMIZED ]]
+--[[ by mokek | DEGRADE | v25.0 NO-LAG ]]
 local Players      = game:GetService("Players")
 local RunService   = game:GetService("RunService")
 local UIS          = game:GetService("UserInputService")
@@ -15,15 +15,16 @@ local Lang         = "RU"
 local Config = {
     Aimbot = false, LockAim = true, ShowFOV = true, ShowAimBtn = true,
     FOV = 250, Smoothness = 0.5, TargetPart = "Head", MaxDistance = 500,
-    WallCheck = false, TeamCheck = false, SilentAim = false,
+    WallCheck = false, TeamCheck = false,
 
     ESP = false, ShowBox = true, ShowName = true, ShowDist = true, ShowHealth = true,
-    ShowSkeleton = false, ShowArrows = false, ShowClothes = true, ShowWeapon = true,
+    ShowClothes = true, ShowWeapon = true,
+    ShowSkeleton = false, ShowArrows = false,   -- по умолчанию ВЫКЛ
 
     WorldESP = false, WorldMetal = false, WorldSulfur = false,
-    WorldStone = false, WorldFabric = false, WorldMaxDist = 400,
+    WorldStone = false, WorldFabric = false, WorldMaxDist = 300,
 
-    NoRecoil = false, NoSpread = false, SkinChanger = false,
+    SkinChanger = false,
 
     NoGrass = false, NoLeaves = false, NoEffects = false,
     NoParticles = false, NoShadows = false,
@@ -35,15 +36,14 @@ local T = {
     RU = {
         keyTitle="BY MOKEK", keySub="Введите ключ", keyPh="Ключ...", enter="ВОЙТИ", wrong="Неверный ключ!",
         aimTab="АИМ", espTab="ЕСП", worldTab="МИР", wpnTab="ОРУЖИЕ", optTab="ОПТ", setTab="НАСТР",
-        aimbot="Аимбот", lockAim="Жёсткий лок", silentAim="Магические пули",
-        wallCheck="Сквозь стены", teamCheck="Проверка команды", showFOV="FOV круг",
-        showAimBtn="Кнопка Аима", fov="FOV", smooth="Плавность", target="Часть тела",
+        aimbot="Аимбот", lockAim="Жёсткий лок", wallCheck="Сквозь стены", teamCheck="Проверка команды",
+        showFOV="FOV круг", showAimBtn="Кнопка Аима", fov="FOV", smooth="Плавность", target="Часть тела",
         playerESP="ЕСП игроков", showBox="Рамка", showName="Имя", showDist="Дистанция",
         showHealth="Здоровье", showSkeleton="Скелет", showArrows="Стрелки",
         showClothes="Одежда", showWeapon="Оружие",
         worldESP="ЕСП ресурсов", worldMetal="Металл", worldSulfur="Сера",
         worldStone="Камень", worldFabric="Ткань", worldMaxDist="Дальность мира",
-        noRecoil="Нет отдачи", noSpread="Нет разброса", skinChanger="Скинченджер",
+        skinChanger="Скинченджер",
         noGrass="Убрать траву", noLeaves="Листья / кусты", noEffects="Эффекты",
         noParticles="Частицы", noShadows="Тени",
         menuSize="Размер меню", menuTransp="Прозрачность", language="Язык",
@@ -53,15 +53,14 @@ local T = {
     EN = {
         keyTitle="BY MOKEK", keySub="Enter key", keyPh="Key...", enter="ENTER", wrong="Wrong key!",
         aimTab="AIM", espTab="ESP", worldTab="WORLD", wpnTab="WEAPON", optTab="OPT", setTab="SETTINGS",
-        aimbot="Aimbot", lockAim="Hard Lock", silentAim="Silent Aim",
-        wallCheck="Through Walls", teamCheck="Team Check", showFOV="FOV Circle",
-        showAimBtn="Aim Button", fov="FOV", smooth="Smoothness", target="Target Part",
+        aimbot="Aimbot", lockAim="Hard Lock", wallCheck="Through Walls", teamCheck="Team Check",
+        showFOV="FOV Circle", showAimBtn="Aim Button", fov="FOV", smooth="Smoothness", target="Target Part",
         playerESP="Player ESP", showBox="Box", showName="Name", showDist="Distance",
         showHealth="Health", showSkeleton="Skeleton", showArrows="Arrows",
         showClothes="Clothes", showWeapon="Weapon",
         worldESP="World ESP", worldMetal="Metal", worldSulfur="Sulfur",
         worldStone="Stone", worldFabric="Fabric", worldMaxDist="World Range",
-        noRecoil="No Recoil", noSpread="No Spread", skinChanger="Skin Changer",
+        skinChanger="Skin Changer",
         noGrass="No Grass", noLeaves="Leaves / Bushes", noEffects="Effects",
         noParticles="Particles", noShadows="Shadows",
         menuSize="Menu Size", menuTransp="Transparency", language="Language",
@@ -147,14 +146,6 @@ local function applySkinToTool(tool)
     end
 end
 
-local function applySkinToCurrentTool()
-    local char = LP.Character
-    if not char then return end
-    for _, child in ipairs(char:GetChildren()) do
-        if child:IsA("Tool") then applySkinToTool(child) end
-    end
-end
-
 local function restoreAllTools()
     local char = LP.Character
     if not char then return end
@@ -186,7 +177,7 @@ local hasDrawing = pcall(function() local t=Drawing.new("Circle"); t:Remove(); r
 local function safeRemove(o) if o then pcall(function() o:Remove() end) end end
 
 local GUI = Instance.new("ScreenGui")
-GUI.Name = "MokekDegradeV24"
+GUI.Name = "MokekDegradeV25"
 GUI.ResetOnSpawn = false
 GUI.IgnoreGuiInset = true
 GUI.DisplayOrder = 999999
@@ -359,12 +350,6 @@ local function scanBaseCodes()
                 local txt = (obj.ActionText or "") .. " " .. (obj.ObjectText or "")
                 if hasKeyword(txt) or hasKeyword(obj.Name) then
                     addResult("[Prompt] " .. obj.Name .. " → " .. txt .. " (" .. obj:GetFullName() .. ")")
-                end
-            end
-            if obj:IsA("TextLabel") then
-                local t = obj.Text
-                if t and #t <= 16 and t:match("%d") and hasKeyword(obj.Name) then
-                    addResult("[Label] " .. obj.Name .. " = " .. t .. " → " .. obj:GetFullName())
                 end
             end
         end
@@ -573,32 +558,18 @@ local function collectTargets()
             end
         end
     end
-    local enemiesFolder = workspace:FindFirstChild("Enemies")
-    if enemiesFolder then
-        for _, m in ipairs(enemiesFolder:GetChildren()) do
-            if m:IsA("Model") and not seen[m] then
-                local hum = m:FindFirstChildOfClass("Humanoid")
-                local root = m:FindFirstChild("HumanoidRootPart")
-                if hum and hum.Health > 0 and root and (root.Position - camPos).Magnitude <= Config.MaxDistance then
-                    table.insert(list, {character=m, humanoid=hum, root=root, head=m:FindFirstChild("Head"), name=m.Name})
-                    seen[m] = true
-                end
-            end
-        end
-    end
     return list
 end
 
 local function getTargets()
     local now = os.clock()
-    if now - lastTargetScan >= 0.3 then
+    if now - lastTargetScan >= 0.4 then
         cachedTargets = collectTargets()
         lastTargetScan = now
     end
     return cachedTargets
 end
 
--- Переиспользуемый RaycastParams (оптимизация)
 local rayParams = RaycastParams.new()
 do
     local ok, ft = pcall(function() return Enum.RaycastFilterType.Exclude end)
@@ -608,14 +579,10 @@ end
 local function isVisible(char, part)
     if Config.WallCheck then return true end
     local ignore = {char, Camera}
-    local cp = workspace:FindFirstChild("CombatProjectiles"); if cp then table.insert(ignore, cp) end
-    local wd = workspace:FindFirstChild("WeaponDisplays"); if wd then table.insert(ignore, wd) end
-    local vh = workspace:FindFirstChild("Vehicles"); if vh then table.insert(ignore, vh) end
     rayParams.FilterDescendantsInstances = ignore
     return workspace:Raycast(Camera.CFrame.Position, part.Position - Camera.CFrame.Position, rayParams) == nil
 end
 
--- ОПТИМИЗИРОВАННАЯ: сначала FOV-проверка, потом Raycast только для ближайших 5
 local function getAimTarget()
     local center = Camera.ViewportSize / 2
     local candidates = {}
@@ -633,8 +600,7 @@ local function getAimTarget()
     end
     if #candidates == 0 then return nil end
     table.sort(candidates, function(a,b) return a.delta < b.delta end)
-    -- Raycast только для первых 5 (кто ближе всего к центру)
-    local limit = math.min(#candidates, 5)
+    local limit = math.min(#candidates, 3)
     for i = 1, limit do
         local c = candidates[i]
         if isVisible(c.target.character, c.part) then
@@ -642,129 +608,6 @@ local function getAimTarget()
         end
     end
     return nil
-end
-
--- ================= SILENT AIM HOOKS =================
-local hooksInstalled = false
-local lastShotTime = 0
-local silentTargetPos = nil
-local lastAimTarget = nil
-
-UIS.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        lastShotTime = os.clock()
-    end
-end)
-
-local function installHooks()
-    if hooksInstalled then return end
-    if not hookmetamethod then return end
-    hooksInstalled = true
-
-    pcall(function()
-        local mouse = LP:GetMouse()
-        local oldIndex = hookmetamethod(game, "__index", function(self, key)
-            if not Config.SilentAim then return oldIndex(self, key) end
-            if not checkcaller() and unlocked and silentTargetPos then
-                if self == mouse then
-                    if key == "Hit" then return CFrame.new(silentTargetPos) end
-                    if key == "Target" then return lastAimTarget and lastAimTarget.part or nil end
-                end
-            end
-            return oldIndex(self, key)
-        end)
-    end)
-
-    pcall(function()
-        local oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-            if not Config.SilentAim and not Config.NoSpread then return oldNamecall(self, ...) end
-            if checkcaller() then return oldNamecall(self, ...) end
-            local method = nil
-            if getnamecallmethod then pcall(function() method = getnamecallmethod() end) end
-
-            if unlocked and (silentTargetPos or (lastAimTarget and lastAimTarget.part)) then
-                local targetPos = silentTargetPos or lastAimTarget.part.Position
-                if method == "Raycast" and self == workspace and (Config.SilentAim or Config.NoSpread) then
-                    local origin, direction, params = ...
-                    local newDir = targetPos - origin
-                    if newDir.Magnitude > 0.1 then
-                        return oldNamecall(self, origin, newDir.Unit * direction.Magnitude, params)
-                    end
-                end
-                if Config.SilentAim and (method == "FireServer" or method == "InvokeServer") then
-                    local args = {...}
-                    local modified = false
-                    for i, arg in ipairs(args) do
-                        local tp = typeof(arg)
-                        if tp == "CFrame" then args[i] = CFrame.new(targetPos); modified = true
-                        elseif tp == "Vector3" then args[i] = targetPos; modified = true end
-                    end
-                    if modified then return oldNamecall(self, table.unpack(args)) end
-                end
-            end
-            return oldNamecall(self, ...)
-        end)
-    end)
-end
-
--- ================= WORLD TARGETS =================
-local worldCached = {metal={}, sulfur={}, stone={}, fabric={}}
-local lastWorldScan = 0
-local worldScanning = false
-
-local function isExcluded(obj)
-    local name = obj.Name:lower()
-    if name:find("wall") or name:find("tool") or name:find("pick") or name:find("axe")
-    or name:find("shirt") or name:find("armor") or name:find("hat") or name:find("clothes")
-    or name:find("boots") or name:find("gloves") or name:find("pants") or name:find("jacket")
-    or name:find("helmet") or name:find("fabric") or name:find("cloth") then
-        return true
-    end
-    local parent = obj.Parent
-    while parent and parent ~= workspace and parent ~= RepStorage do
-        if parent:IsA("Tool") then return true end
-        if parent:IsA("Model") and parent:FindFirstChildOfClass("Humanoid") then return true end
-        parent = parent.Parent
-    end
-    return false
-end
-
-local function scanWorldAsync()
-    if worldScanning or not Config.WorldESP then return end
-    worldScanning = true
-    task.spawn(function()
-        local metal, sulfur, stone, fabric = {}, {}, {}, {}
-        local camPos = Camera.CFrame.Position
-        local maxD = Config.WorldMaxDist
-        local count = 0
-        for _, obj in ipairs(workspace:GetDescendants()) do
-            count = count + 1
-            if count % 500 == 0 then task.wait() end
-            if obj:IsA("BasePart") and not isExcluded(obj) then
-                local n = obj.Name:lower()
-                local dist = (obj.Position - camPos).Magnitude
-                if dist <= maxD then
-                    if Config.WorldMetal and (n:find("iron") or n:find("copper") or n:find("gold") or n:find("metal") or n:find("ore") or n:find("steel")) then table.insert(metal, obj) end
-                    if Config.WorldSulfur and (n:find("sulfur") or n:find("sulphur")) then table.insert(sulfur, obj) end
-                    if Config.WorldStone and (n:find("rock") or n:find("stone") or n:find("coal") or n:find("flint")) then table.insert(stone, obj) end
-                    if Config.WorldFabric and (n:find("fabric") or n:find("cloth") or n:find("cotton") or n:find("thread") or n:find("wool") or n:find("linen")) then table.insert(fabric, obj) end
-                end
-            end
-        end
-        worldCached.metal = metal
-        worldCached.sulfur = sulfur
-        worldCached.stone = stone
-        worldCached.fabric = fabric
-        worldScanning = false
-    end)
-end
-
-local function getWorld()
-    if Config.WorldESP and os.clock() - lastWorldScan >= 2.5 then
-        lastWorldScan = os.clock()
-        scanWorldAsync()
-    end
-    return worldCached.metal, worldCached.sulfur, worldCached.stone, worldCached.fabric
 end
 
 -- ================= ESP =================
@@ -779,7 +622,7 @@ if hasDrawing then
     fovCircle.Visible = false
 end
 
-local espData, arrowData, worldData = {}, {}, {}
+local espData, arrowData = {}, {}
 
 local function clearESPFor(char)
     local d = espData[char]
@@ -787,9 +630,6 @@ local function clearESPFor(char)
 end
 local function clearArrows()
     for char,a in pairs(arrowData) do for _,o in pairs(a) do safeRemove(o) end arrowData[char]=nil end
-end
-local function clearWorldData()
-    for obj,d in pairs(worldData) do for _,o in pairs(d) do safeRemove(o) end worldData[obj]=nil end
 end
 
 local SKEL_R15 = {
@@ -841,7 +681,7 @@ local function updateESP()
                     d = {
                         box=Drawing.new("Square"), name=Drawing.new("Text"),
                         dist=Drawing.new("Text"), hpBg=Drawing.new("Square"),
-                        hpFill=Drawing.new("Square"), skeleton=createSkel(char),
+                        hpFill=Drawing.new("Square"),
                         clothes=Drawing.new("Text"), weapon=Drawing.new("Text"),
                     }
                     d.box.Thickness = 1.5
@@ -866,6 +706,7 @@ local function updateESP()
                     d.weapon.Center = true
                     d.weapon.Outline = true
                     d.weapon.Color = Color3.fromRGB(255,220,140)
+                    if Config.ShowSkeleton then d.skeleton = createSkel(char) end
                     espData[char] = d
                 end
 
@@ -909,18 +750,20 @@ local function updateESP()
                     d.weapon.Visible = false
                 end
 
-                for _, sk in ipairs(d.skeleton) do
-                    local p1 = char:FindFirstChild(sk.parts[1])
-                    local p2 = char:FindFirstChild(sk.parts[2])
-                    if Config.ShowSkeleton and p1 and p2 then
-                        local s1, so1 = Camera:WorldToViewportPoint(p1.Position)
-                        local s2, so2 = Camera:WorldToViewportPoint(p2.Position)
-                        if so1 and so2 then
-                            sk.line.Visible = true
-                            sk.line.From = Vector2.new(s1.X, s1.Y)
-                            sk.line.To = Vector2.new(s2.X, s2.Y)
+                if Config.ShowSkeleton and d.skeleton then
+                    for _, sk in ipairs(d.skeleton) do
+                        local p1 = char:FindFirstChild(sk.parts[1])
+                        local p2 = char:FindFirstChild(sk.parts[2])
+                        if p1 and p2 then
+                            local s1, so1 = Camera:WorldToViewportPoint(p1.Position)
+                            local s2, so2 = Camera:WorldToViewportPoint(p2.Position)
+                            if so1 and so2 then
+                                sk.line.Visible = true
+                                sk.line.From = Vector2.new(s1.X, s1.Y)
+                                sk.line.To = Vector2.new(s2.X, s2.Y)
+                            else sk.line.Visible = false end
                         else sk.line.Visible = false end
-                    else sk.line.Visible = false end
+                    end
                 end
             else clearESPFor(char) end
         end
@@ -972,12 +815,64 @@ local function updateArrows()
     end
 end
 
+-- ================= WORLD ESP (только по кнопке!) =================
+local worldData = {}
+local function clearWorldData()
+    for obj,d in pairs(worldData) do for _,o in pairs(d) do safeRemove(o) end worldData[obj]=nil end
+end
+
+local function isExcluded(obj)
+    local name = obj.Name:lower()
+    if name:find("wall") or name:find("tool") or name:find("pick") or name:find("axe")
+    or name:find("shirt") or name:find("armor") or name:find("hat") or name:find("clothes")
+    or name:find("boots") or name:find("gloves") or name:find("pants") or name:find("jacket")
+    or name:find("helmet") or name:find("fabric") or name:find("cloth") then
+        return true
+    end
+    local parent = obj.Parent
+    while parent and parent ~= workspace and parent ~= RepStorage do
+        if parent:IsA("Tool") then return true end
+        if parent:IsA("Model") and parent:FindFirstChildOfClass("Humanoid") then return true end
+        parent = parent.Parent
+    end
+    return false
+end
+
+local worldTargets = {metal={}, sulfur={}, stone={}, fabric={}}
+
+local function scanWorldOnce()
+    if not Config.WorldESP then return end
+    task.spawn(function()
+        local metal, sulfur, stone, fabric = {}, {}, {}, {}
+        local camPos = Camera.CFrame.Position
+        local maxD = Config.WorldMaxDist
+        local count = 0
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            count = count + 1
+            if count % 500 == 0 then task.wait() end
+            if obj:IsA("BasePart") and not isExcluded(obj) then
+                local n = obj.Name:lower()
+                local dist = (obj.Position - camPos).Magnitude
+                if dist <= maxD then
+                    if Config.WorldMetal and (n:find("iron") or n:find("copper") or n:find("gold") or n:find("metal") or n:find("ore") or n:find("steel")) then table.insert(metal, obj) end
+                    if Config.WorldSulfur and (n:find("sulfur") or n:find("sulphur")) then table.insert(sulfur, obj) end
+                    if Config.WorldStone and (n:find("rock") or n:find("stone") or n:find("coal") or n:find("flint")) then table.insert(stone, obj) end
+                    if Config.WorldFabric and (n:find("fabric") or n:find("cloth") or n:find("cotton") or n:find("thread") or n:find("wool") or n:find("linen")) then table.insert(fabric, obj) end
+                end
+            end
+        end
+        worldTargets.metal = metal
+        worldTargets.sulfur = sulfur
+        worldTargets.stone = stone
+        worldTargets.fabric = fabric
+    end)
+end
+
 local function updateWorldESP()
     if not (Config.WorldESP and hasDrawing) then
         if next(worldData) then clearWorldData() end
         return
     end
-    local metal, sulfur, stone, fabric = getWorld()
     local alive = {}
     local function process(list, color, textName)
         for _, obj in ipairs(list) do
@@ -987,7 +882,7 @@ local function updateWorldESP()
                 if onScreen then
                     local d = worldData[obj]
                     if not d then
-                        d = {box=Drawing.new("Square"), name=Drawing.new("Text"), dist=Drawing.new("Text")}
+                        d = {box=Drawing.new("Square"), name=Drawing.new("Text")}
                         d.box.Thickness = 1.5
                         d.box.Color = color
                         d.box.Filled = false
@@ -995,10 +890,6 @@ local function updateWorldESP()
                         d.name.Center = true
                         d.name.Outline = true
                         d.name.Color = color
-                        d.dist.Size = 10
-                        d.dist.Center = true
-                        d.dist.Outline = true
-                        d.dist.Color = Color3.fromRGB(220,220,220)
                         worldData[obj] = d
                     end
                     local sz = 14
@@ -1008,21 +899,17 @@ local function updateWorldESP()
                     d.name.Visible = true
                     d.name.Text = textName
                     d.name.Position = Vector2.new(pos.X, pos.Y - sz/2 - 15)
-                    local dist = (obj.Position - Camera.CFrame.Position).Magnitude
-                    d.dist.Visible = true
-                    d.dist.Text = string.format("[%d]", math.floor(dist))
-                    d.dist.Position = Vector2.new(pos.X, pos.Y + sz/2 + 2)
                 else
                     local d = worldData[obj]
-                    if d then d.box.Visible=false; d.name.Visible=false; d.dist.Visible=false end
+                    if d then d.box.Visible=false; d.name.Visible=false end
                 end
             end
         end
     end
-    process(metal, Color3.fromRGB(255,170,40), "METAL")
-    process(sulfur, Color3.fromRGB(255,255,80), "SULFUR")
-    process(stone, Color3.fromRGB(160,160,160), "STONE")
-    process(fabric, Color3.fromRGB(220,100,255), "FABRIC")
+    process(worldTargets.metal, Color3.fromRGB(255,170,40), "METAL")
+    process(worldTargets.sulfur, Color3.fromRGB(255,255,80), "SULFUR")
+    process(worldTargets.stone, Color3.fromRGB(160,160,160), "STONE")
+    process(worldTargets.fabric, Color3.fromRGB(220,100,255), "FABRIC")
     for obj,d in pairs(worldData) do
         if not alive[obj] then for _,o in pairs(d) do safeRemove(o) end worldData[obj]=nil end
     end
@@ -1104,9 +991,7 @@ end
 local function isClothOrFabric(obj)
     local n = obj.Name:lower()
     if n:find("fabric") or n:find("cloth") or n:find("cotton") or n:find("thread")
-    or n:find("wool") or n:find("linen") or n:find("ткань") then
-        return true
-    end
+    or n:find("wool") or n:find("linen") or n:find("ткань") then return true end
     local parent = obj.Parent
     while parent and parent ~= workspace do
         if parent:IsA("Tool") then return true end
@@ -1121,16 +1006,12 @@ local function isLeafOrBush(obj)
     if not (obj:IsA("BasePart") or obj:IsA("UnionOperation") or obj:IsA("MeshPart")) then return false end
     if isClothOrFabric(obj) then return false end
     local n = obj.Name:lower()
-    if n:find("trunk") or n:find("wood") or n:find("branch") or n:find("log") or n:find("bark") then
-        return false
-    end
+    if n:find("trunk") or n:find("wood") or n:find("branch") or n:find("log") or n:find("bark") then return false end
     if n:find("leaf") or n:find("leaves") or n:find("foliage")
     or n:find("bush") or n:find("shrub") or n:find("hedge")
     or n:find("plant") or n:find("fern") or n:find("vine")
     or n:find("petal") or n:find("pollen") or n:find("spring")
-    or n:find("flower") or n:find("weed") then
-        return true
-    end
+    or n:find("flower") or n:find("weed") then return true end
     return false
 end
 
@@ -1224,7 +1105,7 @@ local function buildMenu()
     hLine.Parent = Header
 
     label(Header, "BY MOKEK", UDim2.fromOffset(14,6), UDim2.new(1,-90,0,22), Enum.Font.GothamBold, Color3.new(1,1,1), Enum.TextXAlignment.Left, 17)
-    label(Header, "DEGRADE v24.0", UDim2.fromOffset(14,28), UDim2.new(1,-90,0,14), Enum.Font.Gotham, Color3.fromRGB(220,45,65), Enum.TextXAlignment.Left, 10)
+    label(Header, "DEGRADE v25.0", UDim2.fromOffset(14,28), UDim2.new(1,-90,0,14), Enum.Font.Gotham, Color3.fromRGB(220,45,65), Enum.TextXAlignment.Left, 10)
 
     local collapseBtn = Instance.new("TextButton")
     collapseBtn.Size = UDim2.fromOffset(26,26)
@@ -1356,6 +1237,9 @@ local function buildMenu()
             row.BackgroundColor3 = on and Color3.fromRGB(32,12,18) or Color3.fromRGB(18,18,22)
             if key == "Aimbot" then updateQuickAimBtn() end
             if key == "ShowAimBtn" then AimQuickBtn.Visible = unlocked and Config.ShowAimBtn end
+            if (key == "WorldESP" or key == "WorldMetal" or key == "WorldSulfur" or key == "WorldStone" or key == "WorldFabric") then
+                if Config.WorldESP then task.wait(0.1) scanWorldOnce() end
+            end
         end
         refresh()
         btn.Activated:Connect(function()
@@ -1429,7 +1313,6 @@ local function buildMenu()
     addToggle(pages.AIM, L("aimbot"), "Aimbot")
     addToggle(pages.AIM, L("showAimBtn"), "ShowAimBtn")
     addToggle(pages.AIM, L("lockAim"), "LockAim")
-    addToggle(pages.AIM, L("silentAim"), "SilentAim")
     addToggle(pages.AIM, L("wallCheck"), "WallCheck")
     addToggle(pages.AIM, L("teamCheck"), "TeamCheck")
     addToggle(pages.AIM, L("showFOV"), "ShowFOV")
@@ -1451,24 +1334,34 @@ local function buildMenu()
     addToggle(pages.ESP, L("showName"), "ShowName")
     addToggle(pages.ESP, L("showDist"), "ShowDist")
     addToggle(pages.ESP, L("showHealth"), "ShowHealth")
-    addToggle(pages.ESP, L("showSkeleton"), "ShowSkeleton")
-    addToggle(pages.ESP, L("showArrows"), "ShowArrows")
     addToggle(pages.ESP, L("showClothes"), "ShowClothes")
     addToggle(pages.ESP, L("showWeapon"), "ShowWeapon")
+    addToggle(pages.ESP, L("showSkeleton"), "ShowSkeleton")
+    addToggle(pages.ESP, L("showArrows"), "ShowArrows")
 
-    -- WORLD
+    -- WORLD (по кнопке)
     addToggle(pages.WORLD, L("worldESP"), "WorldESP")
     addToggle(pages.WORLD, L("worldMetal"), "WorldMetal")
     addToggle(pages.WORLD, L("worldSulfur"), "WorldSulfur")
     addToggle(pages.WORLD, L("worldStone"), "WorldStone")
     addToggle(pages.WORLD, L("worldFabric"), "WorldFabric")
     addSlider(pages.WORLD, L("worldMaxDist"), "WorldMaxDist", 50, 1000, 25)
+    addButton(pages.WORLD, "SCAN NOW", function()
+        scanWorldOnce()
+    end)
 
     -- WEAPON
-    addToggle(pages.WPN, L("noRecoil"), "NoRecoil")
-    addToggle(pages.WPN, L("noSpread"), "NoSpread")
     addToggle(pages.WPN, L("skinChanger"), "SkinChanger", function(on)
-        if on then applySkinToCurrentTool() else restoreAllTools() end
+        if on then
+            local char = LP.Character
+            if char then
+                for _, tool in ipairs(char:GetChildren()) do
+                    if tool:IsA("Tool") then applySkinToTool(tool) end
+                end
+            end
+        else
+            restoreAllTools()
+        end
     end)
     for _, weapon in ipairs(SkinNames) do
         local btn = addButton(pages.WPN, weapon..": Default", function(b)
@@ -1482,7 +1375,14 @@ local function buildMenu()
             end
             SelectedSkins[weapon] = list[nextIndex]
             b.Text = weapon..": "..list[nextIndex].Name
-            if Config.SkinChanger then applySkinToCurrentTool() end
+            if Config.SkinChanger then
+                local char = LP.Character
+                if char then
+                    for _, tool in ipairs(char:GetChildren()) do
+                        if tool:IsA("Tool") then applySkinToTool(tool) end
+                    end
+                end
+            end
         end)
         skinButtons[weapon] = btn
     end
@@ -1551,7 +1451,6 @@ local function tryUnlock()
         PlayerCounter.Visible = true
         AimQuickBtn.Visible = Config.ShowAimBtn
         updateQuickAimBtn()
-        installHooks()
     else
         keyBox.Text = ""
         keyHint.Text = L("wrong")
@@ -1561,21 +1460,20 @@ end
 keyBtn.Activated:Connect(tryUnlock)
 keyBox.FocusLost:Connect(function(enter) if enter then tryUnlock() end end)
 
--- ================= MAIN LOOP (оптимизирован) =================
+-- ================= MAIN LOOP (очень лёгкий) =================
 local lastTarget = nil
 local frame = 0
-local lastSkinCheck = 0
-local lastKeepCheck = 0
 
 RunService.RenderStepped:Connect(function()
     if not unlocked then return end
     frame = frame + 1
 
-    if frame % 30 == 0 then
+    -- счётчик раз в 1.5 сек
+    if frame % 90 == 0 then
         PlayerCounter.Text = L("playersCount") .. tostring(#Players:GetPlayers())
     end
 
-    -- Проверка "жива ли текущая цель" раз в 3 кадра (не каждый!)
+    -- AIM проверяем раз в 3 кадра
     if Config.Aimbot then
         if frame % 3 == 0 then
             local keep = false
@@ -1603,23 +1501,6 @@ RunService.RenderStepped:Connect(function()
         lastTarget = nil
     end
 
-    -- Silent Aim: обновляем цель раз в 3 кадра (общий кэш с Aimbot)
-    if Config.SilentAim then
-        if frame % 3 == 0 then
-            local st = lastTarget or getAimTarget()
-            if st then
-                silentTargetPos = st.part.Position
-                lastAimTarget = st
-            else
-                silentTargetPos = nil
-                lastAimTarget = nil
-            end
-        end
-    else
-        silentTargetPos = nil
-        lastAimTarget = nil
-    end
-
     if fovCircle then
         fovCircle.Visible = Config.Aimbot and Config.ShowFOV
         if fovCircle.Visible then
@@ -1628,8 +1509,8 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- ESP раз в 3 кадра
-    if frame % 3 == 0 then
+    -- ESP раз в 4 кадра (15 Hz — визуально плавно, нагрузки мало)
+    if frame % 4 == 0 then
         if Config.ESP then updateESP(); updateArrows()
         else
             if next(espData) then for char in pairs(espData) do clearESPFor(char) end end
@@ -1637,12 +1518,6 @@ RunService.RenderStepped:Connect(function()
         end
         updateWorldESP()
     end
-
-    -- Скинченджер раз в 2 секунды
-    if Config.SkinChanger and os.clock() - lastSkinCheck > 2 then
-        lastSkinCheck = os.clock()
-        applySkinToCurrentTool()
-    end
 end)
 
-print("[by mokek] DEGRADE v24.0 OPTIMIZED loaded")
+print("[by mokek] DEGRADE v25.0 NO-LAG loaded")
