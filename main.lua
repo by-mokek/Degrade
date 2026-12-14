@@ -1,24 +1,19 @@
---[[ by mokek | DEGRADE | v17.0 ULTRA BLACK-RED ]]
-local Players       = game:GetService("Players")
-local RunService    = game:GetService("RunService")
-local UIS           = game:GetService("UserInputService")
-local Lighting      = game:GetService("Lighting")
-local TweenService  = game:GetService("TweenService")
+--[[ by mokek | DEGRADE | v18.0 STABLE ]]
+local Players      = game:GetService("Players")
+local RunService   = game:GetService("RunService")
+local UIS          = game:GetService("UserInputService")
+local Lighting     = game:GetService("Lighting")
 
-local LP            = Players.LocalPlayer
-local Camera        = workspace.CurrentCamera
+local LP           = Players.LocalPlayer
+local Camera       = workspace.CurrentCamera
 
-local CORRECT_KEY   = "1234%"
-local unlocked      = false
-local Lang          = "RU"
+local CORRECT_KEY  = "1234%"
+local unlocked     = false
+local Lang         = "RU"
 
 local Config = {
-    -- AIM
     Aimbot = false,
     LockAim = true,
-    SilentAim = false,
-    WallCheck = false,
-    TeamCheck = false,
     ShowFOV = true,
     ShowAimBtn = true,
     FOV = 250,
@@ -26,7 +21,6 @@ local Config = {
     TargetPart = "Head",
     MaxDistance = 500,
 
-    -- ESP
     ESP = false,
     ShowBox = true,
     ShowName = true,
@@ -35,24 +29,20 @@ local Config = {
     ShowSkeleton = false,
     ShowArrows = false,
 
-    -- WORLD ESP
     WorldESP = false,
     WorldOre = false,
     WorldFabric = false,
     WorldMaxDist = 400,
 
-    -- WEAPON
     NoRecoil = false,
     NoSpread = false,
 
-    -- OPTIMIZATION
     NoGrass = false,
     NoLeaves = false,
     NoEffects = false,
     NoParticles = false,
     NoShadows = false,
 
-    -- MENU
     MenuSize = 1.0,
     MenuTransparency = 0,
 }
@@ -71,12 +61,11 @@ local T = {
         optTab = "ОПТ",
         setTab = "НАСТР",
         aimbot = "Аимбот",
+        showAimBtn = "Кнопка Аима на экране",
         lockAim = "Жёсткий лок",
-        silentAim = "Магические пули",
         wallCheck = "Сквозь стены",
         teamCheck = "Проверка команды",
         showFOV = "FOV круг",
-        showAimBtn = "Кнопка Аима на экране",
         fov = "FOV",
         smooth = "Плавность",
         target = "Часть тела",
@@ -91,8 +80,8 @@ local T = {
         worldOre = "Руда / Камни",
         worldFabric = "Ткань / Волокно",
         worldMaxDist = "Дальность мира",
-        noRecoil = "Нет отдачи",
-        noSpread = "Нет разброса",
+        noRecoil = "Нет отдачи (клиент)",
+        noSpread = "Нет разброса (клиент)",
         noGrass = "Убрать траву",
         noLeaves = "Листья / кусты",
         noEffects = "Эффекты",
@@ -102,6 +91,7 @@ local T = {
         menuTransp = "Прозрачность",
         language = "Язык",
         maxDistance = "Дальность (м)",
+        undetected = "undetected",
     },
     EN = {
         keyTitle = "BY MOKEK",
@@ -116,12 +106,11 @@ local T = {
         optTab = "OPT",
         setTab = "SETTINGS",
         aimbot = "Aimbot",
+        showAimBtn = "On-Screen Aim Button",
         lockAim = "Hard Lock",
-        silentAim = "Silent Aim",
         wallCheck = "Through Walls",
         teamCheck = "Team Check",
         showFOV = "FOV Circle",
-        showAimBtn = "On-Screen Aim Button",
         fov = "FOV",
         smooth = "Smoothness",
         target = "Target Part",
@@ -136,8 +125,8 @@ local T = {
         worldOre = "Ore / Rocks",
         worldFabric = "Fabric / Cloth",
         worldMaxDist = "World Range",
-        noRecoil = "No Recoil",
-        noSpread = "No Spread",
+        noRecoil = "No Recoil (client)",
+        noSpread = "No Spread (client)",
         noGrass = "No Grass",
         noLeaves = "Leaves / Bushes",
         noEffects = "Effects",
@@ -147,6 +136,7 @@ local T = {
         menuTransp = "Transparency",
         language = "Language",
         maxDistance = "Max Distance",
+        undetected = "undetected",
     },
 }
 
@@ -169,7 +159,7 @@ local function safeRemove(obj)
 end
 
 local GUI = Instance.new("ScreenGui")
-GUI.Name = "MokekDegradeUltra"
+GUI.Name = "MokekDegradeStable"
 GUI.ResetOnSpawn = false
 GUI.IgnoreGuiInset = true
 GUI.Parent = LP:WaitForChild("PlayerGui")
@@ -195,76 +185,69 @@ local function label(parent, text, pos, size, font, color, align, tsize)
     return l
 end
 
-local function makeDraggable(frame, handle)
-    local dragging = false
-    local dragStart = nil
-    local startPos = nil
-    handle.InputBegan:Connect(function(input)
-        if input.Target and input.Target:IsA("TextButton") then return end
+-- Глобальный драг (один слушатель вместо десятков)
+local dragTarget = nil
+local dragStart = nil
+local startPos = nil
+local dragMoved = false
+local dragOnTap = nil
+local dragIsTapDrag = false
+
+local function bindDrag(obj, isTapDrag, onTap)
+    obj.InputBegan:Connect(function(input)
+        if input.Target and input.Target:IsA("TextButton") and obj:IsA("Frame") then
+            return
+        end
         if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
+            dragTarget = obj
             dragStart = input.Position
-            startPos = frame.Position
-        end
-    end)
-    UIS.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
-            local delta = input.Position - dragStart
-            frame.Position = UDim2.new(
-                startPos.X.Scale,
-                startPos.X.Offset + delta.X,
-                startPos.Y.Scale,
-                startPos.Y.Offset + delta.Y
-            )
-        end
-    end)
-    UIS.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = false
+            startPos = obj.Position
+            dragMoved = false
+            dragOnTap = onTap
+            dragIsTapDrag = isTapDrag
         end
     end)
 end
 
-local function makeTapDrag(btn, onTap)
-    local dragging = false
-    local dragStart = nil
-    local startPos = nil
-    local moved = false
-    btn.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
-            dragStart = input.Position
-            startPos = btn.Position
-            moved = false
-        end
-    end)
-    UIS.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
-            local delta = input.Position - dragStart
+UIS.InputChanged:Connect(function(input)
+    if not dragTarget then return end
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        if dragIsTapDrag then
             if math.abs(delta.X) > 8 or math.abs(delta.Y) > 8 then
-                moved = true
+                dragMoved = true
             end
-            if moved then
-                btn.Position = UDim2.new(
+            if dragMoved then
+                dragTarget.Position = UDim2.new(
                     startPos.X.Scale,
                     startPos.X.Offset + delta.X,
                     startPos.Y.Scale,
                     startPos.Y.Offset + delta.Y
                 )
             end
+        else
+            dragTarget.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
         end
-    end)
-    UIS.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-            if dragging and not moved and onTap then
-                onTap()
-            end
-            dragging = false
-        end
-    end)
-end
+    end
+end)
 
--- ================= ANIME GIRL + BY MOKEK OVERLAY =================
+UIS.InputEnded:Connect(function(input)
+    if not dragTarget then return end
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        if dragIsTapDrag and not dragMoved and dragOnTap then
+            pcall(dragOnTap)
+        end
+        dragTarget = nil
+        dragOnTap = nil
+    end
+end)
+
+-- ================= WATERMARK + ANIME GIRL =================
 local Watermark = Instance.new("Frame")
 Watermark.Size = UDim2.fromOffset(176, 68)
 Watermark.Position = UDim2.new(1, -188, 0, 58)
@@ -278,7 +261,6 @@ local wmStroke = Instance.new("UIStroke", Watermark)
 wmStroke.Color = Color3.fromRGB(220, 25, 45)
 wmStroke.Thickness = 1.2
 
--- Аниме-девочка (векторная чиби-тян)
 local Chibi = Instance.new("Frame")
 Chibi.Size = UDim2.fromOffset(52, 52)
 Chibi.Position = UDim2.fromOffset(8, 8)
@@ -291,7 +273,6 @@ local chibiStroke = Instance.new("UIStroke", Chibi)
 chibiStroke.Color = Color3.fromRGB(255, 60, 90)
 chibiStroke.Thickness = 1.2
 
--- Волосы (задний слой)
 local HairBack = Instance.new("Frame")
 HairBack.Size = UDim2.fromOffset(40, 42)
 HairBack.Position = UDim2.fromOffset(6, 6)
@@ -300,7 +281,6 @@ HairBack.BorderSizePixel = 0
 HairBack.Parent = Chibi
 corner(HairBack, 18)
 
--- Лицо
 local Face = Instance.new("Frame")
 Face.Size = UDim2.fromOffset(30, 28)
 Face.Position = UDim2.fromOffset(11, 14)
@@ -309,7 +289,6 @@ Face.BorderSizePixel = 0
 Face.Parent = Chibi
 corner(Face, 14)
 
--- Челка
 local Bangs = Instance.new("Frame")
 Bangs.Size = UDim2.fromOffset(32, 12)
 Bangs.Position = UDim2.fromOffset(10, 8)
@@ -318,7 +297,6 @@ Bangs.BorderSizePixel = 0
 Bangs.Parent = Chibi
 corner(Bangs, 6)
 
--- Левый глаз
 local EyeL = Instance.new("Frame")
 EyeL.Size = UDim2.fromOffset(6, 8)
 EyeL.Position = UDim2.fromOffset(16, 22)
@@ -335,7 +313,6 @@ EyeLHi.BorderSizePixel = 0
 EyeLHi.Parent = EyeL
 corner(EyeLHi, 1)
 
--- Правый глаз
 local EyeR = Instance.new("Frame")
 EyeR.Size = UDim2.fromOffset(6, 8)
 EyeR.Position = UDim2.fromOffset(30, 22)
@@ -352,7 +329,6 @@ EyeRHi.BorderSizePixel = 0
 EyeRHi.Parent = EyeR
 corner(EyeRHi, 1)
 
--- Бантик / рожки
 local RibbonL = Instance.new("Frame")
 RibbonL.Size = UDim2.fromOffset(10, 8)
 RibbonL.Position = UDim2.fromOffset(6, 6)
@@ -369,8 +345,7 @@ RibbonR.BorderSizePixel = 0
 RibbonR.Parent = Chibi
 corner(RibbonR, 4)
 
--- Надпись by mokek (белая)
-local wmTitle = label(
+label(
     Watermark,
     "by mokek",
     UDim2.fromOffset(66, 12),
@@ -381,7 +356,7 @@ local wmTitle = label(
     16
 )
 
-local wmSub = label(
+label(
     Watermark,
     "DEGRADE HUB",
     UDim2.fromOffset(66, 34),
@@ -492,31 +467,12 @@ local keyHint = label(
     12
 )
 
-local function refreshKeyLang()
-    keySub.Text = L("keySub")
-    keyBox.PlaceholderText = L("keyPh")
-    keyBtn.Text = L("enter")
-    ruBtn.BackgroundColor3 = (Lang == "RU") and Color3.fromRGB(220, 25, 45) or Color3.fromRGB(32, 32, 40)
-    enBtn.BackgroundColor3 = (Lang == "EN") and Color3.fromRGB(220, 25, 45) or Color3.fromRGB(32, 32, 40)
-end
-
-ruBtn.Activated:Connect(function()
-    Lang = "RU"
-    refreshKeyLang()
-end)
-
-enBtn.Activated:Connect(function()
-    Lang = "EN"
-    refreshKeyLang()
-end)
-
-makeDraggable(KeyFrame, keySub)
--- ================= UNDETECTED / CLOSE BUTTON =================
+-- Кнопка undetected (закрыть скрипт)
 local undetectedBtn = Instance.new("TextButton")
-undetectedBtn.Size = UDim2.fromOffset(78, 22)
-undetectedBtn.Position = UDim2.new(1, -88, 0, 12)
+undetectedBtn.Size = UDim2.fromOffset(82, 22)
+undetectedBtn.Position = UDim2.new(1, -92, 0, 12)
 undetectedBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
-undetectedBtn.Text = "undetected"
+undetectedBtn.Text = L("undetected")
 undetectedBtn.TextColor3 = Color3.fromRGB(0, 230, 120)
 undetectedBtn.Font = Enum.Font.GothamBold
 undetectedBtn.TextSize = 9
@@ -534,11 +490,30 @@ undetectedBtn.Activated:Connect(function()
             GUI:Destroy()
         end
     end)
-    print("[by mokek] Script closed (undetected)")
 end)
 
+local function refreshKeyLang()
+    keySub.Text = L("keySub")
+    keyBox.PlaceholderText = L("keyPh")
+    keyBtn.Text = L("enter")
+    undetectedBtn.Text = L("undetected")
+    ruBtn.BackgroundColor3 = (Lang == "RU") and Color3.fromRGB(220, 25, 45) or Color3.fromRGB(32, 32, 40)
+    enBtn.BackgroundColor3 = (Lang == "EN") and Color3.fromRGB(220, 25, 45) or Color3.fromRGB(32, 32, 40)
+end
+
+ruBtn.Activated:Connect(function()
+    Lang = "RU"
+    refreshKeyLang()
+end)
+
+enBtn.Activated:Connect(function()
+    Lang = "EN"
+    refreshKeyLang()
+end)
+
+bindDrag(KeyFrame, false)
+
 -- ================= FLOATING BUTTONS =================
--- 1. Кнопка открытия меню (☰)
 local MenuBtn = Instance.new("TextButton")
 MenuBtn.Size = UDim2.fromOffset(52, 52)
 MenuBtn.Position = UDim2.new(0, 14, 0.5, -56)
@@ -567,7 +542,6 @@ for i = 1, 3 do
     corner(bar, 2)
 end
 
--- 2. Плавающая кнопка переключения Аимбота на экране
 local AimQuickBtn = Instance.new("TextButton")
 AimQuickBtn.Size = UDim2.fromOffset(112, 38)
 AimQuickBtn.Position = UDim2.new(0, 14, 0.5, 2)
@@ -596,7 +570,7 @@ local function updateQuickAimBtn()
     end
 end
 
-makeTapDrag(AimQuickBtn, function()
+bindDrag(AimQuickBtn, true, function()
     Config.Aimbot = not Config.Aimbot
     updateQuickAimBtn()
 end)
@@ -657,7 +631,7 @@ end
 
 local function getTargets()
     local now = os.clock()
-    if now - lastTargetScan >= 0.2 then
+    if now - lastTargetScan >= 0.25 then
         cachedTargets = collectTargets()
         lastTargetScan = now
     end
@@ -685,148 +659,52 @@ local function getAimTarget()
     return best
 end
 
--- ================= WORLD TARGETS (ORE / FABRIC) =================
+-- ================= WORLD TARGETS =================
 local worldCached = { ore = {}, fabric = {} }
 local lastWorldScan = 0
+local worldScanning = false
 
-local function collectWorld()
-    local ore = {}
-    local fabric = {}
+local function scanWorldAsync()
+    if worldScanning or not Config.WorldESP then return end
+    worldScanning = true
+    task.spawn(function()
+        local ore = {}
+        local fabric = {}
+        local camPos = Camera.CFrame.Position
+        local maxD = Config.WorldMaxDist
+        local count = 0
 
-    if not Config.WorldESP then
-        return ore, fabric
-    end
-
-    local camPos = Camera.CFrame.Position
-    local maxD = Config.WorldMaxDist
-
-    for _, obj in ipairs(workspace:GetDescendants()) do
-        if obj:IsA("BasePart") then
-            local n = obj.Name:lower()
-            local dist = (obj.Position - camPos).Magnitude
-            if dist <= maxD then
-                if Config.WorldOre and (n:find("ore") or n:find("iron") or n:find("copper") or n:find("gold") or n:find("metal") or n:find("rock") or n:find("stone")) then
-                    table.insert(ore, obj)
-                end
-                if Config.WorldFabric and (n:find("fabric") or n:find("cloth") or n:find("cotton") or n:find("thread") or n:find("wool") or n:find("linen")) then
-                    table.insert(fabric, obj)
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            count = count + 1
+            if count % 400 == 0 then
+                task.wait()
+            end
+            if obj:IsA("BasePart") then
+                local n = obj.Name:lower()
+                local dist = (obj.Position - camPos).Magnitude
+                if dist <= maxD then
+                    if Config.WorldOre and (n:find("ore") or n:find("iron") or n:find("copper") or n:find("gold") or n:find("metal") or n:find("rock") or n:find("stone")) then
+                        table.insert(ore, obj)
+                    end
+                    if Config.WorldFabric and (n:find("fabric") or n:find("cloth") or n:find("cotton") or n:find("thread") or n:find("wool") or n:find("linen")) then
+                        table.insert(fabric, obj)
+                    end
                 end
             end
         end
-    end
 
-    return ore, fabric
+        worldCached.ore = ore
+        worldCached.fabric = fabric
+        worldScanning = false
+    end)
 end
 
 local function getWorld()
-    local now = os.clock()
-    if now - lastWorldScan >= 0.4 then
-        local o, f = collectWorld()
-        worldCached.ore = o
-        worldCached.fabric = f
-        lastWorldScan = now
+    if Config.WorldESP and os.clock() - lastWorldScan >= 1.5 then
+        lastWorldScan = os.clock()
+        scanWorldAsync()
     end
     return worldCached.ore, worldCached.fabric
-end
-
--- ================= HOOKS (SILENT AIM / NO RECOIL / NO SPREAD) =================
-local hooksInstalled = false
-local lastShotTime = 0
-local silentTargetPos = nil
-local lastAimTarget = nil
-
-UIS.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        lastShotTime = os.clock()
-    end
-end)
-
-local function installHooks()
-    if hooksInstalled then return end
-    if not hookmetamethod then return end
-    hooksInstalled = true
-
-    pcall(function()
-        local mouse = LP:GetMouse()
-        local preShotCF = Camera.CFrame
-        local oldIndex = hookmetamethod(game, "__index", function(self, key)
-            if not checkcaller() and unlocked and Config.SilentAim and silentTargetPos then
-                if self == mouse then
-                    if key == "Hit" then
-                        return CFrame.new(silentTargetPos)
-                    end
-                    if key == "Target" then
-                        return lastAimTarget and lastAimTarget.part or nil
-                    end
-                end
-            end
-            return oldIndex(self, key)
-        end)
-
-        local oldNewIndex = hookmetamethod(game, "__newindex", function(self, key, value)
-            if not checkcaller() and self == Camera and key == "CFrame" and typeof(value) == "CFrame" then
-                if unlocked and Config.NoRecoil and (os.clock() - lastShotTime) < 0.15 then
-                    return oldNewIndex(self, key, CFrame.new(value.Position) * preShotCF.Rotation)
-                end
-                preShotCF = value
-            end
-            return oldNewIndex(self, key, value)
-        end)
-    end)
-
-    pcall(function()
-        local oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-            if checkcaller() then
-                return oldNamecall(self, ...)
-            end
-            local method = nil
-            if getnamecallmethod then
-                pcall(function()
-                    method = getnamecallmethod()
-                end)
-            end
-
-            if unlocked and Config.SilentAim and silentTargetPos then
-                if method == "Raycast" and self == workspace then
-                    local origin, direction, params = ...
-                    local newDir = silentTargetPos - origin
-                    if newDir.Magnitude > 0.1 then
-                        return oldNamecall(self, origin, newDir.Unit * direction.Magnitude, params)
-                    end
-                end
-                if method == "FireServer" or method == "InvokeServer" then
-                    local args = { ... }
-                    local modified = false
-                    for i, arg in ipairs(args) do
-                        local tp = typeof(arg)
-                        if tp == "CFrame" then
-                            args[i] = CFrame.new(silentTargetPos)
-                            modified = true
-                        elseif tp == "Vector3" then
-                            args[i] = silentTargetPos
-                            modified = true
-                        end
-                    end
-                    if modified then
-                        return oldNamecall(self, table.unpack(args))
-                    end
-                end
-            end
-
-            if method == "Raycast" and self == workspace and unlocked and Config.NoSpread then
-                local targetPos = lastAimTarget and lastAimTarget.part and lastAimTarget.part.Position
-                if targetPos then
-                    local origin, direction, params = ...
-                    local newDir = targetPos - origin
-                    if newDir.Magnitude > 0.1 then
-                        return oldNamecall(self, origin, newDir.Unit * direction.Magnitude, params)
-                    end
-                end
-            end
-
-            return oldNamecall(self, ...)
-        end)
-    end)
 end
 
 -- ================= ESP & ARROWS & WORLD ESP =================
@@ -916,8 +794,10 @@ end
 
 local function updateESP()
     if not (Config.ESP and hasDrawing) then
-        for char in pairs(espData) do
-            clearESPFor(char)
+        if next(espData) then
+            for char in pairs(espData) do
+                clearESPFor(char)
+            end
         end
         return
     end
@@ -1023,7 +903,9 @@ end
 
 local function updateArrows()
     if not (Config.ESP and Config.ShowArrows and hasDrawing) then
-        clearArrows()
+        if next(arrowData) then
+            clearArrows()
+        end
         return
     end
 
@@ -1085,7 +967,9 @@ end
 
 local function updateWorldESP()
     if not (Config.WorldESP and hasDrawing) then
-        clearWorldData()
+        if next(worldData) then
+            clearWorldData()
+        end
         return
     end
 
@@ -1157,7 +1041,7 @@ local function updateWorldESP()
     end
 end
 
--- ================= OPTIMIZATION =================
+-- ================= OPTIMIZATION (без фриза) =================
 local function applyGrass(on)
     pcall(function()
         workspace.Terrain.Decoration = not on
@@ -1174,8 +1058,13 @@ local function applyShadows(on)
 end
 
 local function applyParticles(on)
-    pcall(function()
+    task.spawn(function()
+        local count = 0
         for _, obj in ipairs(workspace:GetDescendants()) do
+            count = count + 1
+            if count % 400 == 0 then
+                task.wait()
+            end
             if obj:IsA("ParticleEmitter") or obj:IsA("Smoke") or obj:IsA("Fire")
             or obj:IsA("Sparkles") or obj:IsA("Beam") or obj:IsA("Trail") then
                 obj.Enabled = not on
@@ -1195,8 +1084,13 @@ local function applyEffects(on)
 end
 
 local function applyLeaves(on)
-    pcall(function()
+    task.spawn(function()
+        local count = 0
         for _, obj in ipairs(workspace:GetDescendants()) do
+            count = count + 1
+            if count % 400 == 0 then
+                task.wait()
+            end
             if obj:IsA("BasePart") then
                 local n = obj.Name:lower()
                 if n:find("leaf") or n:find("bush") or n:find("shrub") or n:find("plant") then
@@ -1207,11 +1101,12 @@ local function applyLeaves(on)
     end)
 end
 
--- ================= MAIN MENU (BLACK-RED + COLLAPSIBLE) =================
+-- ================= MAIN MENU =================
 local Main = nil
 local MenuBody = nil
 local collapsed = false
 local uiscale = nil
+local activeSlider = nil
 
 local function buildMenu()
     if Main then
@@ -1224,7 +1119,7 @@ local function buildMenu()
     Main.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
     Main.BackgroundTransparency = Config.MenuTransparency
     Main.Active = true
-    Main.ClipsDescendants = true
+    Main.ClipsDescendants = false
     Main.Visible = false
     Main.Parent = GUI
     corner(Main, 14)
@@ -1236,7 +1131,6 @@ local function buildMenu()
     ms.Color = Color3.fromRGB(220, 25, 45)
     ms.Thickness = 1.6
 
-    -- Header
     local Header = Instance.new("Frame")
     Header.Size = UDim2.new(1, 0, 0, 54)
     Header.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
@@ -1264,7 +1158,7 @@ local function buildMenu()
 
     label(
         Header,
-        "DEGRADE v17.0",
+        "DEGRADE v18.0",
         UDim2.fromOffset(14, 28),
         UDim2.new(1, -90, 0, 14),
         Enum.Font.Gotham,
@@ -1273,7 +1167,6 @@ local function buildMenu()
         10
     )
 
-    -- Кнопка свернуть (втянуть меню)
     local collapseBtn = Instance.new("TextButton")
     collapseBtn.Size = UDim2.fromOffset(26, 26)
     collapseBtn.Position = UDim2.new(1, -64, 0, 14)
@@ -1285,7 +1178,6 @@ local function buildMenu()
     collapseBtn.Parent = Header
     corner(collapseBtn, 6)
 
-    -- Кнопка закрыть (в ☰)
     local closeBtn = Instance.new("TextButton")
     closeBtn.Size = UDim2.fromOffset(26, 26)
     closeBtn.Position = UDim2.new(1, -34, 0, 14)
@@ -1297,7 +1189,6 @@ local function buildMenu()
     closeBtn.Parent = Header
     corner(closeBtn, 6)
 
-    -- Контейнер тела (для сворачивания)
     MenuBody = Instance.new("Frame")
     MenuBody.Size = UDim2.new(1, 0, 1, -54)
     MenuBody.Position = UDim2.new(0, 0, 0, 54)
@@ -1316,7 +1207,6 @@ local function buildMenu()
         MenuBtn.Visible = true
     end)
 
-    -- Tabs
     local TabBar = Instance.new("Frame")
     TabBar.Size = UDim2.new(1, -20, 0, 32)
     TabBar.Position = UDim2.fromOffset(10, 60)
@@ -1341,6 +1231,7 @@ local function buildMenu()
         p.BorderSizePixel = 0
         p.ScrollBarThickness = 2
         p.ScrollBarImageColor3 = Color3.fromRGB(220, 25, 45)
+        p.AutomaticCanvasSize = Enum.AutomaticSize.Y
         p.CanvasSize = UDim2.new(0, 0, 0, 0)
         p.Visible = false
         p.Parent = MenuBody
@@ -1348,9 +1239,6 @@ local function buildMenu()
         local l = Instance.new("UIListLayout", p)
         l.Padding = UDim.new(0, 6)
         l.SortOrder = Enum.SortOrder.LayoutOrder
-        l:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-            p.CanvasSize = UDim2.new(0, 0, 0, l.AbsoluteContentSize.Y + 12)
-        end)
         return p
     end
 
@@ -1404,10 +1292,6 @@ local function buildMenu()
         row.Parent = parent
         corner(row, 8)
 
-        local rowStroke = Instance.new("UIStroke", row)
-        rowStroke.Color = Color3.fromRGB(45, 45, 55)
-        rowStroke.Thickness = 1
-
         label(
             row,
             text,
@@ -1443,7 +1327,7 @@ local function buildMenu()
             local on = Config[key]
             track.BackgroundColor3 = on and Color3.fromRGB(220, 25, 45) or Color3.fromRGB(38, 38, 46)
             knob.Position = on and UDim2.fromOffset(20, 2) or UDim2.fromOffset(2, 2)
-            rowStroke.Color = on and Color3.fromRGB(220, 25, 45) or Color3.fromRGB(45, 45, 55)
+            row.BackgroundColor3 = on and Color3.fromRGB(32, 12, 18) or Color3.fromRGB(18, 18, 22)
             if key == "Aimbot" then
                 updateQuickAimBtn()
             end
@@ -1506,8 +1390,8 @@ local function buildMenu()
         corner(fill, 3)
 
         local hit = Instance.new("TextButton")
-        hit.Size = UDim2.new(1, 0, 0, 24)
-        hit.Position = UDim2.new(0, 0, 0.5, -12)
+        hit.Size = UDim2.new(1, 0, 0, 28)
+        hit.Position = UDim2.new(0, 0, 0.5, -14)
         hit.BackgroundTransparency = 1
         hit.Text = ""
         hit.Parent = bar
@@ -1529,21 +1413,10 @@ local function buildMenu()
             end
         end
 
-        local dragging = false
         hit.InputBegan:Connect(function(input)
             if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-                dragging = true
+                activeSlider = setFromX
                 setFromX(input.Position.X)
-            end
-        end)
-        UIS.InputChanged:Connect(function(input)
-            if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
-                setFromX(input.Position.X)
-            end
-        end)
-        UIS.InputEnded:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-                dragging = false
             end
         end)
     end
@@ -1569,11 +1442,10 @@ local function buildMenu()
         return b
     end
 
-    -- AIM TAB
+    -- AIM
     addToggle(pages.AIM, L("aimbot"), "Aimbot")
     addToggle(pages.AIM, L("showAimBtn"), "ShowAimBtn")
     addToggle(pages.AIM, L("lockAim"), "LockAim")
-    addToggle(pages.AIM, L("silentAim"), "SilentAim")
     addToggle(pages.AIM, L("wallCheck"), "WallCheck")
     addToggle(pages.AIM, L("teamCheck"), "TeamCheck")
     addToggle(pages.AIM, L("showFOV"), "ShowFOV")
@@ -1595,7 +1467,7 @@ local function buildMenu()
         b.Text = L("target") .. ": " .. Config.TargetPart
     end)
 
-    -- ESP TAB
+    -- ESP
     addToggle(pages.ESP, L("playerESP"), "ESP")
     addToggle(pages.ESP, L("showBox"), "ShowBox")
     addToggle(pages.ESP, L("showName"), "ShowName")
@@ -1604,24 +1476,24 @@ local function buildMenu()
     addToggle(pages.ESP, L("showSkeleton"), "ShowSkeleton")
     addToggle(pages.ESP, L("showArrows"), "ShowArrows")
 
-    -- WORLD TAB
+    -- WORLD
     addToggle(pages.WORLD, L("worldESP"), "WorldESP")
     addToggle(pages.WORLD, L("worldOre"), "WorldOre")
     addToggle(pages.WORLD, L("worldFabric"), "WorldFabric")
     addSlider(pages.WORLD, L("worldMaxDist"), "WorldMaxDist", 50, 1000, 25)
 
-    -- WEAPON TAB
+    -- WEAPON
     addToggle(pages.WPN, L("noRecoil"), "NoRecoil")
     addToggle(pages.WPN, L("noSpread"), "NoSpread")
 
-    -- OPT TAB
+    -- OPT
     addToggle(pages.OPT, L("noGrass"), "NoGrass", applyGrass)
     addToggle(pages.OPT, L("noShadows"), "NoShadows", applyShadows)
     addToggle(pages.OPT, L("noEffects"), "NoEffects", applyEffects)
     addToggle(pages.OPT, L("noParticles"), "NoParticles", applyParticles)
     addToggle(pages.OPT, L("noLeaves"), "NoLeaves", applyLeaves)
 
-    -- SET TAB
+    -- SET
     addSlider(pages.SET, L("maxDistance"), "MaxDistance", 50, 1000, 25)
     addSlider(pages.SET, L("menuSize"), "MenuSize", 0.6, 1.4, 0.05, function(v)
         return string.format("%.2f", v)
@@ -1636,10 +1508,22 @@ local function buildMenu()
         MenuBtn.Visible = false
     end)
 
-    makeDraggable(Main, Header)
+    bindDrag(Main, false)
 end
 
-makeTapDrag(MenuBtn, function()
+UIS.InputChanged:Connect(function(input)
+    if activeSlider and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        activeSlider(input.Position.X)
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if activeSlider and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+        activeSlider = nil
+    end
+end)
+
+bindDrag(MenuBtn, true, function()
     if unlocked and Main then
         Main.Visible = true
         MenuBtn.Visible = false
@@ -1655,7 +1539,6 @@ local function tryUnlock()
         Watermark.Visible = true
         AimQuickBtn.Visible = Config.ShowAimBtn
         updateQuickAimBtn()
-        installHooks()
     else
         keyBox.Text = ""
         keyHint.Text = L("wrong")
@@ -1674,32 +1557,18 @@ keyBox.FocusLost:Connect(function(enter)
     end
 end)
 
--- ================= MAIN RENDER LOOP =================
+-- ================= MAIN LOOP =================
 local lastTarget = nil
+local frame = 0
 
 RunService.RenderStepped:Connect(function()
     if not unlocked then
         return
     end
 
-    if fovCircle then
-        fovCircle.Visible = Config.Aimbot and Config.ShowFOV
-        if fovCircle.Visible then
-            fovCircle.Position = Camera.ViewportSize / 2
-            fovCircle.Radius = Config.FOV
-        end
-    end
+    frame = frame + 1
 
-    if Config.ESP then
-        updateESP()
-        updateArrows()
-    else
-        clearArrows()
-    end
-
-    updateWorldESP()
-
-    -- ЛИПКИЙ АИМ (жёсткий лок)
+    -- Аим (каждый кадр)
     if Config.Aimbot then
         local keep = lastTarget
             and lastTarget.part
@@ -1723,13 +1592,33 @@ RunService.RenderStepped:Connect(function()
         lastTarget = nil
     end
 
-    -- SILENT AIM цель
-    if Config.SilentAim then
-        local st = getAimTarget()
-        silentTargetPos = st and st.part.Position or nil
-    else
-        silentTargetPos = nil
+    -- FOV круг
+    if fovCircle then
+        fovCircle.Visible = Config.Aimbot and Config.ShowFOV
+        if fovCircle.Visible then
+            fovCircle.Position = Camera.ViewportSize / 2
+            fovCircle.Radius = Config.FOV
+        end
+    end
+
+    -- ESP каждые 2 кадра
+    if frame % 2 == 0 then
+        if Config.ESP then
+            updateESP()
+            updateArrows()
+        else
+            if next(espData) then
+                for char in pairs(espData) do
+                    clearESPFor(char)
+                end
+            end
+            if next(arrowData) then
+                clearArrows()
+            end
+        end
+
+        updateWorldESP()
     end
 end)
 
-print("[by mokek] DEGRADE v17.0 ULTRA loaded")
+print("[by mokek] DEGRADE v18.0 STABLE loaded")
