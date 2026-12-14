@@ -1,4 +1,4 @@
---[[ by mokek | DEGRADE | v23.0 FINAL ]]
+--[[ by mokek | DEGRADE | v24.0 OPTIMIZED ]]
 local Players      = game:GetService("Players")
 local RunService   = game:GetService("RunService")
 local UIS          = game:GetService("UserInputService")
@@ -13,87 +13,60 @@ local unlocked     = false
 local Lang         = "RU"
 
 local Config = {
-    Aimbot = false,
-    LockAim = true,
-    ShowFOV = true,
-    ShowAimBtn = true,
-    FOV = 250,
-    Smoothness = 0.5,
-    TargetPart = "Head",
-    MaxDistance = 500,
-    WallCheck = false,
-    TeamCheck = false,
-    SilentAim = false,
+    Aimbot = false, LockAim = true, ShowFOV = true, ShowAimBtn = true,
+    FOV = 250, Smoothness = 0.5, TargetPart = "Head", MaxDistance = 500,
+    WallCheck = false, TeamCheck = false, SilentAim = false,
 
-    ESP = false,
-    ShowBox = true,
-    ShowName = true,
-    ShowDist = true,
-    ShowHealth = true,
-    ShowSkeleton = false,
-    ShowArrows = false,
-    ShowClothes = true,
-    ShowWeapon = true,
+    ESP = false, ShowBox = true, ShowName = true, ShowDist = true, ShowHealth = true,
+    ShowSkeleton = false, ShowArrows = false, ShowClothes = true, ShowWeapon = true,
 
-    WorldESP = false,
-    WorldMetal = false,
-    WorldSulfur = false,
-    WorldStone = false,
-    WorldFabric = false,
-    WorldMaxDist = 400,
+    WorldESP = false, WorldMetal = false, WorldSulfur = false,
+    WorldStone = false, WorldFabric = false, WorldMaxDist = 400,
 
-    NoRecoil = false,
-    NoSpread = false,
-    SkinChanger = false,
+    NoRecoil = false, NoSpread = false, SkinChanger = false,
 
-    NoGrass = false,
-    NoLeaves = false,
-    NoEffects = false,
-    NoParticles = false,
-    NoShadows = false,
+    NoGrass = false, NoLeaves = false, NoEffects = false,
+    NoParticles = false, NoShadows = false,
 
-    MenuSize = 1.0,
-    MenuTransparency = 0,
+    MenuSize = 1.0, MenuTransparency = 0,
 }
 
 local T = {
     RU = {
-        keyTitle = "BY MOKEK", keySub = "Введите ключ", keyPh = "Ключ...", enter = "ВОЙТИ", wrong = "Неверный ключ!",
-        aimTab = "АИМ", espTab = "ЕСП", worldTab = "МИР", wpnTab = "ОРУЖИЕ", optTab = "ОПТ", setTab = "НАСТР",
-        aimbot = "Аимбот", lockAim = "Жёсткий лок", silentAim = "Магические пули",
-        wallCheck = "Сквозь стены", teamCheck = "Проверка команды", showFOV = "FOV круг",
-        showAimBtn = "Кнопка Аима", fov = "FOV", smooth = "Плавность", target = "Часть тела",
-        playerESP = "ЕСП игроков", showBox = "Рамка", showName = "Имя", showDist = "Дистанция",
-        showHealth = "Здоровье", showSkeleton = "Скелет", showArrows = "Стрелки",
-        showClothes = "Одежда", showWeapon = "Оружие",
-        worldESP = "ЕСП ресурсов", worldMetal = "Металл", worldSulfur = "Сера",
-        worldStone = "Камень", worldFabric = "Ткань", worldMaxDist = "Дальность мира",
-        noRecoil = "Нет отдачи", noSpread = "Нет разброса", skinChanger = "Скинченджер",
-        noGrass = "Убрать траву", noLeaves = "Листья / кусты", noEffects = "Эффекты",
-        noParticles = "Частицы", noShadows = "Тени",
-        menuSize = "Размер меню", menuTransp = "Прозрачность", language = "Язык",
-        maxDistance = "Дальность (м)", undetected = "UNDETECTED",
-        playersCount = "Игроков: ",
-        scanCodes = "СКАНИРОВАТЬ КОДЫ",
+        keyTitle="BY MOKEK", keySub="Введите ключ", keyPh="Ключ...", enter="ВОЙТИ", wrong="Неверный ключ!",
+        aimTab="АИМ", espTab="ЕСП", worldTab="МИР", wpnTab="ОРУЖИЕ", optTab="ОПТ", setTab="НАСТР",
+        aimbot="Аимбот", lockAim="Жёсткий лок", silentAim="Магические пули",
+        wallCheck="Сквозь стены", teamCheck="Проверка команды", showFOV="FOV круг",
+        showAimBtn="Кнопка Аима", fov="FOV", smooth="Плавность", target="Часть тела",
+        playerESP="ЕСП игроков", showBox="Рамка", showName="Имя", showDist="Дистанция",
+        showHealth="Здоровье", showSkeleton="Скелет", showArrows="Стрелки",
+        showClothes="Одежда", showWeapon="Оружие",
+        worldESP="ЕСП ресурсов", worldMetal="Металл", worldSulfur="Сера",
+        worldStone="Камень", worldFabric="Ткань", worldMaxDist="Дальность мира",
+        noRecoil="Нет отдачи", noSpread="Нет разброса", skinChanger="Скинченджер",
+        noGrass="Убрать траву", noLeaves="Листья / кусты", noEffects="Эффекты",
+        noParticles="Частицы", noShadows="Тени",
+        menuSize="Размер меню", menuTransp="Прозрачность", language="Язык",
+        maxDistance="Дальность (м)", undetected="UNDETECTED",
+        playersCount="Игроков: ", scanCodes="СКАНИРОВАТЬ КОДЫ",
     },
     EN = {
-        keyTitle = "BY MOKEK", keySub = "Enter key", keyPh = "Key...", enter = "ENTER", wrong = "Wrong key!",
-        aimTab = "AIM", espTab = "ESP", worldTab = "WORLD", wpnTab = "WEAPON", optTab = "OPT", setTab = "SETTINGS",
-        aimbot = "Aimbot", lockAim = "Hard Lock", silentAim = "Silent Aim",
-        wallCheck = "Through Walls", teamCheck = "Team Check", showFOV = "FOV Circle",
-        showAimBtn = "Aim Button", fov = "FOV", smooth = "Smoothness", target = "Target Part",
-        playerESP = "Player ESP", showBox = "Box", showName = "Name", showDist = "Distance",
-        showHealth = "Health", showSkeleton = "Skeleton", showArrows = "Arrows",
-        showClothes = "Clothes", showWeapon = "Weapon",
-        worldESP = "World ESP", worldMetal = "Metal", worldSulfur = "Sulfur",
-        worldStone = "Stone", worldFabric = "Fabric", worldMaxDist = "World Range",
-        noRecoil = "No Recoil", noSpread = "No Spread", skinChanger = "Skin Changer",
-        noGrass = "No Grass", noLeaves = "Leaves / Bushes", noEffects = "Effects",
-        noParticles = "Particles", noShadows = "Shadows",
-        menuSize = "Menu Size", menuTransp = "Transparency", language = "Language",
-        maxDistance = "Max Distance", undetected = "UNDETECTED",
-        playersCount = "Players: ",
-        scanCodes = "SCAN BASE CODES",
+        keyTitle="BY MOKEK", keySub="Enter key", keyPh="Key...", enter="ENTER", wrong="Wrong key!",
+        aimTab="AIM", espTab="ESP", worldTab="WORLD", wpnTab="WEAPON", optTab="OPT", setTab="SETTINGS",
+        aimbot="Aimbot", lockAim="Hard Lock", silentAim="Silent Aim",
+        wallCheck="Through Walls", teamCheck="Team Check", showFOV="FOV Circle",
+        showAimBtn="Aim Button", fov="FOV", smooth="Smoothness", target="Target Part",
+        playerESP="Player ESP", showBox="Box", showName="Name", showDist="Distance",
+        showHealth="Health", showSkeleton="Skeleton", showArrows="Arrows",
+        showClothes="Clothes", showWeapon="Weapon",
+        worldESP="World ESP", worldMetal="Metal", worldSulfur="Sulfur",
+        worldStone="Stone", worldFabric="Fabric", worldMaxDist="World Range",
+        noRecoil="No Recoil", noSpread="No Spread", skinChanger="Skin Changer",
+        noGrass="No Grass", noLeaves="Leaves / Bushes", noEffects="Effects",
+        noParticles="Particles", noShadows="Shadows",
+        menuSize="Menu Size", menuTransp="Transparency", language="Language",
+        maxDistance="Max Distance", undetected="UNDETECTED",
+        playersCount="Players: ", scanCodes="SCAN BASE CODES",
     },
 }
 local function L(k) return T[Lang][k] or k end
@@ -213,10 +186,12 @@ local hasDrawing = pcall(function() local t=Drawing.new("Circle"); t:Remove(); r
 local function safeRemove(o) if o then pcall(function() o:Remove() end) end end
 
 local GUI = Instance.new("ScreenGui")
-GUI.Name = "MokekDegradeV23"
+GUI.Name = "MokekDegradeV24"
 GUI.ResetOnSpawn = false
 GUI.IgnoreGuiInset = true
-GUI.Parent = LP:WaitForChild("PlayerGui")
+GUI.DisplayOrder = 999999
+local okCore, coreGui = pcall(function() return game:GetService("CoreGui") end)
+GUI.Parent = (okCore and coreGui) or LP:WaitForChild("PlayerGui")
 
 local function corner(o,r) local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r or 8); c.Parent=o; return c end
 local function label(p,t,pos,sz,f,col,al,ts)
@@ -402,6 +377,7 @@ end
 bcLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
     bcList.CanvasSize = UDim2.new(0, 0, 0, bcLayout.AbsoluteContentSize.Y + 8)
 end)
+bcRefresh.Activated:Connect(scanBaseCodes)
 
 -- ================= KEY WINDOW =================
 local KeyFrame = Instance.new("Frame")
@@ -615,44 +591,57 @@ end
 
 local function getTargets()
     local now = os.clock()
-    if now - lastTargetScan >= 0.25 then
+    if now - lastTargetScan >= 0.3 then
         cachedTargets = collectTargets()
         lastTargetScan = now
     end
     return cachedTargets
 end
 
+-- Переиспользуемый RaycastParams (оптимизация)
+local rayParams = RaycastParams.new()
+do
+    local ok, ft = pcall(function() return Enum.RaycastFilterType.Exclude end)
+    rayParams.FilterType = ok and ft or Enum.RaycastFilterType.Blacklist
+end
+
 local function isVisible(char, part)
     if Config.WallCheck then return true end
-    local params = RaycastParams.new()
     local ignore = {char, Camera}
     local cp = workspace:FindFirstChild("CombatProjectiles"); if cp then table.insert(ignore, cp) end
     local wd = workspace:FindFirstChild("WeaponDisplays"); if wd then table.insert(ignore, wd) end
     local vh = workspace:FindFirstChild("Vehicles"); if vh then table.insert(ignore, vh) end
-    params.FilterDescendantsInstances = ignore
-    local ok, ft = pcall(function() return Enum.RaycastFilterType.Exclude end)
-    params.FilterType = ok and ft or Enum.RaycastFilterType.Blacklist
-    return workspace:Raycast(Camera.CFrame.Position, part.Position - Camera.CFrame.Position, params) == nil
+    rayParams.FilterDescendantsInstances = ignore
+    return workspace:Raycast(Camera.CFrame.Position, part.Position - Camera.CFrame.Position, rayParams) == nil
 end
 
+-- ОПТИМИЗИРОВАННАЯ: сначала FOV-проверка, потом Raycast только для ближайших 5
 local function getAimTarget()
-    local best = nil
-    local bestScore = math.huge
     local center = Camera.ViewportSize / 2
+    local candidates = {}
     for _, t in ipairs(getTargets()) do
         local part = t.character:FindFirstChild(Config.TargetPart) or t.head or t.root
-        if part and isVisible(t.character, part) then
+        if part then
             local pos, onScreen = Camera:WorldToViewportPoint(part.Position)
             if onScreen then
                 local delta = (Vector2.new(pos.X, pos.Y) - center).Magnitude
-                if delta <= Config.FOV and delta < bestScore then
-                    bestScore = delta
-                    best = {part=part, target=t}
+                if delta <= Config.FOV then
+                    table.insert(candidates, {delta=delta, part=part, target=t})
                 end
             end
         end
     end
-    return best
+    if #candidates == 0 then return nil end
+    table.sort(candidates, function(a,b) return a.delta < b.delta end)
+    -- Raycast только для первых 5 (кто ближе всего к центру)
+    local limit = math.min(#candidates, 5)
+    for i = 1, limit do
+        local c = candidates[i]
+        if isVisible(c.target.character, c.part) then
+            return {part=c.part, target=c.target}
+        end
+    end
+    return nil
 end
 
 -- ================= SILENT AIM HOOKS =================
@@ -750,7 +739,7 @@ local function scanWorldAsync()
         local count = 0
         for _, obj in ipairs(workspace:GetDescendants()) do
             count = count + 1
-            if count % 400 == 0 then task.wait() end
+            if count % 500 == 0 then task.wait() end
             if obj:IsA("BasePart") and not isExcluded(obj) then
                 local n = obj.Name:lower()
                 local dist = (obj.Position - camPos).Magnitude
@@ -771,7 +760,7 @@ local function scanWorldAsync()
 end
 
 local function getWorld()
-    if Config.WorldESP and os.clock() - lastWorldScan >= 1.5 then
+    if Config.WorldESP and os.clock() - lastWorldScan >= 2.5 then
         lastWorldScan = os.clock()
         scanWorldAsync()
     end
@@ -1041,9 +1030,7 @@ end
 
 -- ================= OPTIMIZATION =================
 local savedOpt = {
-    grass = nil,
-    shadows = nil,
-    fogEnd = nil,
+    grass = nil, shadows = nil, fogEnd = nil,
     parts = setmetatable({}, {__mode="k"}),
     particles = setmetatable({}, {__mode="k"}),
     effects = setmetatable({}, {__mode="k"}),
@@ -1098,7 +1085,7 @@ local function applyParticles(on)
         if on then
             for _, obj in ipairs(workspace:GetDescendants()) do
                 count = count + 1
-                if count % 300 == 0 then task.wait() end
+                if count % 500 == 0 then task.wait() end
                 if obj:IsA("ParticleEmitter") or obj:IsA("Smoke") or obj:IsA("Fire")
                 or obj:IsA("Sparkles") or obj:IsA("Beam") or obj:IsA("Trail") then
                     if savedOpt.particles[obj] == nil then savedOpt.particles[obj] = obj.Enabled end
@@ -1157,7 +1144,7 @@ local function applyLeaves(on)
             end)
             for _, obj in ipairs(workspace:GetDescendants()) do
                 count = count + 1
-                if count % 300 == 0 then task.wait() end
+                if count % 500 == 0 then task.wait() end
                 if isLeafOrBush(obj) then
                     if savedOpt.parts[obj] == nil then savedOpt.parts[obj] = obj.Transparency end
                     obj.Transparency = 1
@@ -1237,7 +1224,7 @@ local function buildMenu()
     hLine.Parent = Header
 
     label(Header, "BY MOKEK", UDim2.fromOffset(14,6), UDim2.new(1,-90,0,22), Enum.Font.GothamBold, Color3.new(1,1,1), Enum.TextXAlignment.Left, 17)
-    label(Header, "DEGRADE v23.0", UDim2.fromOffset(14,28), UDim2.new(1,-90,0,14), Enum.Font.Gotham, Color3.fromRGB(220,45,65), Enum.TextXAlignment.Left, 10)
+    label(Header, "DEGRADE v24.0", UDim2.fromOffset(14,28), UDim2.new(1,-90,0,14), Enum.Font.Gotham, Color3.fromRGB(220,45,65), Enum.TextXAlignment.Left, 10)
 
     local collapseBtn = Instance.new("TextButton")
     collapseBtn.Size = UDim2.fromOffset(26,26)
@@ -1574,10 +1561,11 @@ end
 keyBtn.Activated:Connect(tryUnlock)
 keyBox.FocusLost:Connect(function(enter) if enter then tryUnlock() end end)
 
--- ================= MAIN LOOP =================
+-- ================= MAIN LOOP (оптимизирован) =================
 local lastTarget = nil
 local frame = 0
 local lastSkinCheck = 0
+local lastKeepCheck = 0
 
 RunService.RenderStepped:Connect(function()
     if not unlocked then return end
@@ -1587,19 +1575,22 @@ RunService.RenderStepped:Connect(function()
         PlayerCounter.Text = L("playersCount") .. tostring(#Players:GetPlayers())
     end
 
+    -- Проверка "жива ли текущая цель" раз в 3 кадра (не каждый!)
     if Config.Aimbot then
-        local keep = false
-        if lastTarget and lastTarget.part and lastTarget.part.Parent and lastTarget.target.humanoid.Health > 0 then
-            local dist = (lastTarget.part.Position - Camera.CFrame.Position).Magnitude
-            if dist <= Config.MaxDistance and isVisible(lastTarget.target.character, lastTarget.part) then
-                local pos, onScreen = Camera:WorldToViewportPoint(lastTarget.part.Position)
-                if onScreen then
-                    local delta = (Vector2.new(pos.X, pos.Y) - Camera.ViewportSize/2).Magnitude
-                    if delta <= Config.FOV then keep = true end
+        if frame % 3 == 0 then
+            local keep = false
+            if lastTarget and lastTarget.part and lastTarget.part.Parent and lastTarget.target.humanoid.Health > 0 then
+                local dist = (lastTarget.part.Position - Camera.CFrame.Position).Magnitude
+                if dist <= Config.MaxDistance and isVisible(lastTarget.target.character, lastTarget.part) then
+                    local pos, onScreen = Camera:WorldToViewportPoint(lastTarget.part.Position)
+                    if onScreen then
+                        local delta = (Vector2.new(pos.X, pos.Y) - Camera.ViewportSize/2).Magnitude
+                        if delta <= Config.FOV then keep = true end
+                    end
                 end
             end
+            if not keep then lastTarget = getAimTarget() end
         end
-        if not keep then lastTarget = getAimTarget() end
         if lastTarget and lastTarget.part and lastTarget.part.Parent then
             local goal = CFrame.new(Camera.CFrame.Position, lastTarget.part.Position)
             if Config.LockAim then
@@ -1612,14 +1603,17 @@ RunService.RenderStepped:Connect(function()
         lastTarget = nil
     end
 
+    -- Silent Aim: обновляем цель раз в 3 кадра (общий кэш с Aimbot)
     if Config.SilentAim then
-        local st = getAimTarget()
-        if st then
-            silentTargetPos = st.part.Position
-            lastAimTarget = st
-        else
-            silentTargetPos = nil
-            lastAimTarget = nil
+        if frame % 3 == 0 then
+            local st = lastTarget or getAimTarget()
+            if st then
+                silentTargetPos = st.part.Position
+                lastAimTarget = st
+            else
+                silentTargetPos = nil
+                lastAimTarget = nil
+            end
         end
     else
         silentTargetPos = nil
@@ -1634,7 +1628,8 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    if frame % 2 == 0 then
+    -- ESP раз в 3 кадра
+    if frame % 3 == 0 then
         if Config.ESP then updateESP(); updateArrows()
         else
             if next(espData) then for char in pairs(espData) do clearESPFor(char) end end
@@ -1643,10 +1638,11 @@ RunService.RenderStepped:Connect(function()
         updateWorldESP()
     end
 
-    if Config.SkinChanger and os.clock() - lastSkinCheck > 1 then
+    -- Скинченджер раз в 2 секунды
+    if Config.SkinChanger and os.clock() - lastSkinCheck > 2 then
         lastSkinCheck = os.clock()
         applySkinToCurrentTool()
     end
 end)
 
-print("[by mokek] DEGRADE v23.0 loaded")
+print("[by mokek] DEGRADE v24.0 OPTIMIZED loaded")
